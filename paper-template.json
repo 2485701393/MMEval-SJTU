@@ -1,0 +1,10 @@
+{
+  "name": "YourProject",
+  "year": 2026,
+  "topic": ["视频评测", "Video evaluation"],
+  "title": ["论文中文标题", "Full paper title"],
+  "author": "Authors · Venue",
+  "summary": ["一句话介绍研究问题和方法。", "Describe the research question and approach."],
+  "finding": ["概括一项有证据支持的发现。", "Summarize one finding supported by the results."],
+  "tags": ["video", "evaluation"]
+}

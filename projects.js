@@ -1,4 +1,4 @@
-// 添加项目只需在 projects 里增加一项。id 用小写英文字母和连字符，双语字段中文在前。
+// Reference studies for the demo site. Team members submit papers/<id>/paper.json.
 const brand='Eval Atlas';
 const projects=[
 {

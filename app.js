@@ -13,6 +13,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="c
 let lang=1,index=-1;
 const t=x=>x[lang],href=p=>p?'#/'+p.id:'#/',go=p=>'<a href="'+href(p)+'">'+p.name+'</a>';
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const attr=s=>safe(s).replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const role=p=>p.private?t(['内部预览','Private draft']):p.external?t(['外部案例','External work']):t(['研究成果','Lab project']);
 function updatePause(){
@@ -24,15 +25,15 @@ function menu(open){$('#nav').classList.toggle('show',open);$('#menu').innerHTML
 let sections=[],current=0,observer=null,autoPlay=true,loopFrame,clock=0,lastTick=0;
 const mx=(a,b)=>lang?b:a;
 const num=x=>String(x).padStart(2,'0');
-const links=p=>p.links.map(l=>'<a class="link" href="'+l[2]+'" target="_blank" rel="noopener noreferrer">'+l[lang]+'</a>').join('');
-const stats=p=>'<div class="stats">'+p.stats.map(a=>'<div><b>'+a[0]+'</b><span>'+a[1+lang]+'</span></div>').join('')+'</div>';
+const links=p=>p.links.map(l=>'<a class="link" href="'+attr(l[2])+'" target="_blank" rel="noopener noreferrer">'+safe(l[lang])+'</a>').join('');
+const stats=p=>'<div class="stats">'+p.stats.map(a=>'<div><b>'+safe(a[0])+'</b><span>'+safe(a[1+lang])+'</span></div>').join('')+'</div>';
 function jump(n){
  const el=sections[n];if(!el)return;
  el.scrollIntoView({behavior:motion.matches||art.paused?'instant':'smooth',block:'start'});
 }
-function cover(p){return poster(p)?'<img class="cover" alt="" src="'+poster(p)+'">':''}
+function cover(p){return poster(p)?'<img class="cover" alt="" src="'+attr(poster(p))+'">':''}
 const batchSize=12;
-const catalogue={term:'',topic:'',year:'',limit:batchSize,scroll:0,source:'#/'};
+const catalogue={term:'',topic:'',year:'',limit:batchSize,scroll:0,source:'#research'};
 if(window.history && 'scrollRestoration' in window.history)window.history.scrollRestoration='manual';
 const unique=arr=>[...new Set(arr)];
 function normalize(p){
@@ -52,7 +53,144 @@ const poster=p=>p.cover||(p.media?media(p.media,'jpg'):'');
 const film=p=>p.video||(p.media?media(p.media,'mp4'):'');
 let drawIndex=null,clearTeaser=null;
 const isPapers=()=>location.hash==='#papers';
-function home(){
+// The homepage describes the group. Projects and their filters live in the directory.
+const isDirectory=()=>location.hash==='#research'||isPapers();
+let lens=0;
+function landing(){
+ const perspectives=[
+  [['感知','Perception'],['当两个人同时出现在画面中，模型能听出谁在说话吗？','Can a model tell which person in a video is speaking?']],
+  [['生成','Generation'],['镜头转动时，生成的视频能保持物体的形状吗？','Does an object keep its shape as the camera moves around it?']],
+  [['推理','Reasoning'],['模型能把图表中的证据和文字线索联系起来吗？','Can a model connect evidence in a chart with clues in the text?']]
+ ];
+ const arrow='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12h19m-8-8 8 8-8 8"/></svg>';
+ const mark='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="5.1"/><path d="M0 8h16M8 0v16"/></svg>';
+ $('main').innerHTML='<section class="screen welcome"><div class="wrap arrival">'+
+  '<div class="welcomeText"><div class="signature">'+mark+mx('多模态评测','Multimodal Evaluation')+'</div>'+
+  '<h1>'+safe(brand.split(' ')[0])+' <em>'+safe(brand.split(' ').slice(1).join(' '))+'</em></h1>'+
+  '<p>'+mx('我们研究人工智能如何理解图像、声音和语言，设计评测实验，找出模型在真实场景中容易犯的错。','We study how AI makes sense of images, sound, and language. Our benchmarks reveal where that understanding breaks down.')+'</p>'+
+  '<div class="homeLinks"><a href="#research" class="enter">'+mx('探索研究','Explore research')+arrow+'</a><a class="publicationsLink" href="#papers">'+mx('论文索引','Publications')+arrow+'</a></div></div>'+
+  '<div class="observatory"><canvas id="sculpture" width="1440" height="1280" aria-hidden="true"></canvas></div></div>'+
+  '<div class="wrap lensBar"><div class="lenses" role="group" aria-label="'+mx('选择评测方向','Evaluation perspectives')+'">'+perspectives.map((item,i)=>'<button class="lens" aria-pressed="'+(lens===i)+'" aria-controls="lensQuestion"><span>'+num(i+1)+'</span>'+t(item[0])+'</button>').join('')+'</div>'+
+  '<div id="lensQuestion" aria-live="polite"><span>'+t(perspectives[lens][1])+'</span></div></div></section>';
+ const canvas=$('#sculpture'),ctx=canvas.getContext('2d');
+ const controls=[...document.querySelectorAll('.lens')];
+ const scene=$('.welcome');
+ let dx=0,dy=0,px=0,py=0,mode=lens;
+ scene.onpointermove=e=>{
+  if(e.pointerType==='touch')return;
+  dx=(e.clientX/innerWidth-.5)*2;dy=(e.clientY/innerHeight-.5)*2;
+ };
+ scene.onpointerleave=()=>{dx=dy=0};
+ function select(i){
+  if(i===lens)return;
+  lens=i;
+  controls.forEach((b,k)=>b.setAttribute('aria-pressed',i===k));
+  const el=$('#lensQuestion span');
+  el.textContent=t(perspectives[i][1]);
+  if(art.paused||motion.matches){mode=lens;drawIndex(clock)}
+  else el.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:430,easing:'ease-out'});
+ }
+ controls.forEach((btn,i)=>{btn.onclick=()=>select(i);btn.onkeydown=e=>{
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  e.preventDefault();const k=(i+(e.key==='ArrowRight'?1:controls.length-1))%controls.length;
+  select(k);controls[k].focus()
+ }});
+ const {cos,sin,PI,pow,abs}=Math,tau=PI*2;
+ let seed=281;
+ const random=()=>((seed=seed*16807%2147483647)/2147483647);
+ const stars=Array.from({length:950},()=>[tau*random(),.97+pow(random(),2)*.57,random(),random()*tau]);
+ const knots=Array.from({length:186},(_,k)=>[cos(k*tau/185),sin(k*tau/185),k*tau/185]);
+ const palettes=[['#5282ff','#8ea6ff','#9bedfa','#f3fbff','#ffd5ac'],['#7d67fb','#a699ff','#f3aecc','#ffe1ca','#ff9c73'],['#4b8aee','#4edcd4','#95f4dc','#edf9d9','#c9acff']];
+ function ring(radius,tilt,squash,phase,alpha,flip){
+  const c=cos(tilt),s=sin(tilt);
+  ctx.lineWidth=.6;ctx.strokeStyle='rgba(182,217,247,'+alpha+')';
+  ctx.beginPath();
+  for(let i=0;i<=210;i++){
+   let a=i*tau/210,x=radius*cos(a),y=radius*squash*sin(a);
+   if((sin(a)>0)===flip&&abs(x)<215)continue;
+   const X=x*c-y*s,Y=x*s+y*c;
+   if(i===0||(i>0&&(sin(a-tau/210)>0)===flip&&abs(radius*cos(a-tau/210))<215))ctx.moveTo(X,Y);else ctx.lineTo(X,Y);
+  }
+  ctx.stroke();
+  let X=radius*cos(phase),Y=radius*squash*sin(phase);
+  if((sin(phase)>0)===flip&&abs(X)<215)return;
+  let rx=X*c-Y*s,ry=X*s+Y*c;
+  const fog=ctx.createRadialGradient(rx,ry,0,rx,ry,13);
+  fog.addColorStop(0,'#a0dcff9a');fog.addColorStop(1,'#71b6ff00');
+  ctx.fillStyle=fog;ctx.fillRect(rx-13,ry-13,26,26);
+  ctx.fillStyle='#e9fcff';ctx.beginPath();ctx.arc(rx,ry,2.1,0,tau);ctx.fill();
+ }
+ drawIndex=time=>{
+  px+=(dx-px)*.05;py+=(dy-py)*.05;
+  mode+=(lens-mode)*.066;
+  const m=mode,f0=Math.max(1-m,0),f2=Math.max(m-1,0),f1=1-f0-f2;
+  const t=time*.32;
+  const a=-.42+px*.16+.13*sin(t*.52)+f1*.48-f2*.32;
+  const b=.54+py*.18+.13*cos(t*.66)+f1*.51-f2*.12;
+  const ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
+  ctx.setTransform(2,0,0,2,720,640);
+  ctx.clearRect(-360,-320,720,640);
+  ctx.globalCompositeOperation='lighter';
+  const haze=ctx.createRadialGradient(0,0,4,0,0,300);
+  haze.addColorStop(0,'#354e951f');haze.addColorStop(.68,'#4473c215');haze.addColorStop(1,'#304a8600');
+  ctx.fillStyle=haze;ctx.fillRect(-330,-310,660,620);
+  for(const [u,d,v,h] of stars){
+   let angle=u+time*(.018+.016*v),jitter=4*sin(h+t*2);
+   const x=cos(angle)*(212*d+jitter),y=sin(angle)*(215*d+jitter);
+   ctx.globalAlpha=(.28+.19*cos(2*t+h))*(1.57-d)*1.65;
+   ctx.fillStyle=v>.78?'#ffe7c6':'#aaccf3';ctx.fillRect(x,y,.55+v*1.15,.55+v*1.15);
+  }
+  ctx.globalAlpha=1;
+  ring(328,-.47+.12*px,.33+.07*py,t*.84+.2,.32,true);
+  ring(289,.91+.12*py,.64-.08*px,3.65-t*.51,.19,false);
+  // Project a continuous, rippling surface with fine latitudes and light-scattering points.
+  const gradients=palettes.map(colors=>{
+   const gradient=ctx.createLinearGradient(-175,190,148,-199);
+   colors.forEach((color,k)=>gradient.addColorStop([0,.29,.58,.79,1][k],color));
+   return gradient;
+  });
+  const phase=t+.15*px;
+  const theta=knots.map(([u,v,k])=>[u,v,sin(3*k+phase),cos(2*k-phase*.82),sin(4*k+t*.85),cos(k*5+phase)]);
+  for(let i=0;i<144;i++){
+   const v=(i/143-.5)*PI,cv=cos(v),sv=sin(v),curve=sin(4*v-t*.7),twist=1.25*v+.33*t;
+   const cf=cos(twist),sf=sin(twist),offset=sin(v*3+t)*.55;
+   const glow=.5+.5*cos(v*13-phase*1.52);
+   const I=.095+.18*glow*glow+.045*cos(v*7+phase);
+   const dots=i%3===0;
+   ctx.beginPath();
+   const points=[];
+   for(let j=0;j<theta.length;j++){
+    const [u,w,r1,r2,r3,r4]=theta[j];
+    const R=207*cv*(1+(.12*r1+.115*r2*curve)*f0+(.22*r2+.27*curve+.065*r3)*f1+(.24*r3*curve+.18*r4)*f2);
+    const x=R*(cf*u-sf*w),z=R*(sf*u+cf*w);
+    const y=203*sv+cv*(r2*(34+f2*36)*cos(2*v-phase)+r1*32*curve+r3*16+f1*52*r4+16*offset);
+    const Y=y*cb-z*sb,Z=y*sb+z*cb;
+    const depth=1+Z*.00046;
+    const screenX=(x*ca-Y*sa)*depth,screenY=(x*sa+Y*ca)*depth;
+    if(j)ctx.lineTo(screenX,screenY);else ctx.moveTo(screenX,screenY);
+    if(dots&&j%3===0)points.push([screenX,screenY,Z]);
+   }
+   ctx.lineWidth=i%12===0?1.12:.64;
+   for(let k=0;k<3;k++){
+    const weight=k===0?f0:k===1?f1:f2;
+    if(weight<.008)continue;
+    ctx.globalAlpha=weight*I;ctx.strokeStyle=gradients[k];ctx.stroke();
+   }
+   if(dots){
+    ctx.fillStyle='#d8f4ff';
+    for(const [x,y,z] of points){
+     const size=z>0?1.4:.85;
+     ctx.globalAlpha=Math.max(.045,.38+.0014*z)*(.65+.34*glow);
+     ctx.fillRect(x,y,size,size);
+    }
+   }
+  }
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ };
+ drawIndex(clock);
+}
+
+function directory(){
  const list=isPapers();
  const topics=new Map(projects.map(p=>[p.topic[0],t(p.topic)]));
  const areas=[...topics.keys()];
@@ -141,7 +279,7 @@ function home(){
   batch.querySelectorAll('.work').forEach((a,i)=>{
    a.onpointerenter=e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')show(a,shown[i])};
    a.onpointerleave=()=>release(a);
-   a.onclick=()=>{catalogue.scroll=scrollY;catalogue.source=list?'#papers':'#/';release(a)};
+   a.onclick=()=>{catalogue.scroll=scrollY;catalogue.source=list?'#papers':'#research';release(a)};
   });
  }
  query.oninput=()=>{catalogue.term=query.value;refresh(true)};
@@ -156,15 +294,15 @@ function project(p){
  const c=story||{question:p.title,lead:p.summary,film:p.title,scenes:p.axes,task:p.title,guide:p.summary,conclusion:p.title,limit:['','']};
  const next=projects[(index+1)%projects.length];
  const segments=p.scenes||(story?c.scenes.map((a,i)=>[i*4,...a]):[]);
- const tabs=segments.map(a=>'<button class="scene"><span>'+num(a[0])+' s</span>'+a[lang+1]+'</button>').join('');
- const method=p.axes.map((a,i)=>'<button class="axis"><span>'+a[lang]+'</span><span class="symbol"></span></button><p hidden>'+a[lang+2]+'</p>').join('');
+ const tabs=segments.map(a=>'<button class="scene"><span>'+num(a[0])+' s</span>'+safe(a[lang+1])+'</button>').join('');
+ const method=p.axes.map((a,i)=>'<button class="axis"><span>'+safe(a[lang])+'</span><span class="symbol"></span></button><p hidden>'+safe(a[lang+2])+'</p>').join('');
  const label=mx('原创示意短片','Illustrative film');
  $('main').innerHTML=
- '<section class="screen intro"><div class="visual">'+cover(p)+'</div><div class="wrap layout"><div class="copy"><div class="kicker">'+t(p.topic)+'<i></i>'+role(p)+'</div><h1>'+p.name+'</h1><h2>'+t(c.question)+'</h2><p>'+t(c.lead)+'</p><div class="actions"><button class="primary" data-jump="1">'+icon('play')+mx('观看短片','Watch film')+'<span>00:12</span></button><button class="link" data-jump="2">'+mx('进入实验','Try experiment')+'</button></div></div></div><div class="wrap base">'+stats(p)+'<button class="scroll" data-jump="1"><i></i>'+mx('向下探索','Scroll to explore')+'</button></div></section>'+
- '<section class="screen movie"><div class="wrap reveal"><div class="kicker">'+label+'<i></i> 00:12</div><h2>'+t(c.film)+'</h2><div class="cinema"><div class="player"><video playsinline muted preload="metadata" controls poster="'+poster(p)+'" src="'+film(p)+'" aria-label="'+p.name+' '+label+'"></video></div><div class="chapters">'+tabs+'<p id="sceneText"></p></div></div><div class="note">'+mx('本站自制的静音演示，非原论文视频。点选章节可跳转。','Original silent illustration, separate from the source paper. Select a chapter to seek.')+'</div></div></section>'+
- '<section class="screen laboratory"><div class="wrap reveal duo"><div class="copy"><div class="kicker">'+mx('交互实验','Interactive experiment')+'</div><h2>'+t(c.task)+'</h2><p>'+t(c.guide)+'</p></div><div id="experiment"></div></div></section>'+
- '<section class="screen methodology"><div class="wrap reveal duo"><div class="copy"><div class="kicker">'+mx('评测方法','Methodology')+'</div><h2>'+t(p.title)+'</h2><p>'+t(p.summary)+'</p></div><div class="methods">'+method+'</div></div></section>'+
- '<section class="screen conclusions"><div class="wrap reveal"><div class="kicker">'+mx('研究发现','Findings')+'</div><h2>'+t(c.conclusion)+'</h2><div class="insight"><p>'+t(p.finding)+'</p><p>'+t(c.limit)+'</p></div><div class="source"><div><h3>'+safe(p.paperTitle)+'</h3><p>'+safe(p.author)+'</p></div><div class="links">'+links(p)+'</div></div><div class="pager"><a href="#/">'+mx('全部研究','All studies')+'</a><a href="'+href(next)+'">'+mx('下一项研究','Next study')+'<em>'+safe(next.name)+'</em></a></div></div></section>';
+ '<section class="screen intro"><div class="visual">'+cover(p)+'</div><div class="wrap layout"><div class="copy"><div class="kicker">'+safe(t(p.topic))+'<i></i>'+role(p)+'</div><h1>'+safe(p.name)+'</h1><h2>'+safe(t(c.question))+'</h2><p>'+safe(t(c.lead))+'</p><div class="actions"><button class="primary" data-jump="1">'+icon('play')+mx('观看短片','Watch film')+'<span>00:12</span></button><button class="link" data-jump="2">'+mx('进入实验','Try experiment')+'</button></div></div></div><div class="wrap base">'+stats(p)+'<button class="scroll" data-jump="1"><i></i>'+mx('向下探索','Scroll to explore')+'</button></div></section>'+
+ '<section class="screen movie"><div class="wrap reveal"><div class="kicker">'+label+'<i></i> 00:12</div><h2>'+safe(t(c.film))+'</h2><div class="cinema"><div class="player"><video playsinline muted preload="metadata" controls poster="'+attr(poster(p))+'" src="'+attr(film(p))+'" aria-label="'+attr(p.name)+' '+label+'"></video></div><div class="chapters">'+tabs+'<p id="sceneText"></p></div></div><div class="note">'+mx('本站自制的静音演示，非原论文视频。点选章节可跳转。','Original silent illustration, separate from the source paper. Select a chapter to seek.')+'</div></div></section>'+
+ '<section class="screen laboratory"><div class="wrap reveal duo"><div class="copy"><div class="kicker">'+mx('交互实验','Interactive experiment')+'</div><h2>'+safe(t(c.task))+'</h2><p>'+safe(t(c.guide))+'</p></div><div id="experiment"></div></div></section>'+
+ '<section class="screen methodology"><div class="wrap reveal duo"><div class="copy"><div class="kicker">'+mx('评测方法','Methodology')+'</div><h2>'+safe(t(p.title))+'</h2><p>'+safe(t(p.summary))+'</p></div><div class="methods">'+method+'</div></div></section>'+
+ '<section class="screen conclusions"><div class="wrap reveal"><div class="kicker">'+mx('研究发现','Findings')+'</div><h2>'+safe(t(c.conclusion))+'</h2><div class="insight"><p>'+safe(t(p.finding))+'</p><p>'+safe(t(c.limit))+'</p></div><div class="source"><div><h3>'+safe(p.paperTitle)+'</h3><p>'+safe(p.author)+'</p></div><div class="links">'+links(p)+'</div></div><div class="pager"><a href="#research">'+mx('全部研究','All studies')+'</a><a href="'+href(next)+'">'+mx('下一项研究','Next study')+'<em>'+safe(next.name)+'</em></a></div></div></section>';
  const image=$('.visual img');
  if(image)image.onerror=()=>image.remove();
  mountExperiment(p,false);
@@ -191,6 +329,7 @@ function project(p){
   if(!p.links.length&&!p.axes.length&&$('.conclusions'))$('.actions').innerHTML='<button class="link" data-jump="4">'+mx('继续阅读','Read more')+'</button>';
   if(!$('.conclusions'))$('.actions').insertAdjacentHTML('beforeend',backLink);
  }
+ if((film(p)||hasDemo)&&p.links.length) $('.actions').insertAdjacentHTML('beforeend',links(p));
  const sequence=[...document.querySelectorAll('.screen')];
  sequence.forEach((el,i)=>el.dataset.label=el.classList.contains('intro')?0:el.classList.contains('movie')?1:el.classList.contains('laboratory')?2:el.classList.contains('methodology')?3:4);
  document.querySelectorAll('[data-jump]').forEach(b=>{const n=b.classList.contains('scroll')?1:sequence.findIndex(el=>el.dataset.label===b.dataset.jump);if(n<sequence.length&&n>=0)b.dataset.jump=n;else b.remove()});
@@ -249,15 +388,16 @@ function render(change=true){
  experiment?.destroy?.();experiment=null;autoPlay=true;
  drawIndex=null;index=projects.findIndex(p=>href(p)===location.hash);
  const p=projects[index];
- document.body.dataset.kind=p?.kind||'overview';document.documentElement.classList.toggle('catalogue',!p);
+ const front=!p&&!isDirectory();
+ document.body.dataset.kind=front?'home':p?.kind||'overview';document.documentElement.classList.toggle('catalogue',!p);
  document.documentElement.style.setProperty('--blue',({face:'#b1dbec',frames:'#cbb8ee',sphere:'#a1ded0',prism:'#ecc0c9'})[p?.kind]||'#b1dbec');
  document.documentElement.lang=lang?'en':'zh-CN';
- document.title=(p?p.name+' · '+t(p.topic):mx('多模态评测研究','Multimodal Evaluation'))+' | '+brand;
+ document.title=(p?p.name+' · '+t(p.topic):front?mx('多模态评测','Multimodal Evaluation'):isPapers()?mx('论文索引','Publications'):mx('研究目录','Research'))+' | '+brand;
  $('#brand').textContent=brand;
- $('#nav').innerHTML='<a href="#/">'+mx('研究目录','Research')+'</a><a href="#papers">'+mx('论文索引','Publications')+'</a>';
- $('#nav').children[isPapers()?1:0].setAttribute('aria-current','page');
+ $('#nav').innerHTML='<a href="#/">'+mx('首页','Home')+'</a><a href="#research">'+mx('研究目录','Research')+'</a><a href="#papers">'+mx('论文索引','Publications')+'</a>';
+ $('#nav').children[front?0:isPapers()?2:1].setAttribute('aria-current','page');
  $('#language').textContent=lang?'中文':'EN';menu(false);updatePause();
- if(p)project(p);else home();
+ if(p)project(p);else if(front)landing();else directory();
  const labels=mx(['研究问题','演示短片','交互实验','评测方法','研究发现'],['Overview','Film','Experiment','Methods','Findings']);
  $('aside').innerHTML=p?[...document.querySelectorAll('.screen')].map(el=>labels[+el.dataset.label]).map((a,i)=>'<button data-jump="'+i+'" aria-label="'+a+'"><span>'+a+'</span><i></i></button>').join(''):'';
  sections=[...document.querySelectorAll('.screen')];current=-1;
@@ -267,13 +407,13 @@ function render(change=true){
   else e.target.classList.remove('seen');
  }),{threshold:.09});
  sections.forEach(sec=>observer.observe(sec));sections[0].classList.add('seen');
- window.scrollTo({top:!p?(change?(oldIndex>=0&&catalogue.source===(isPapers()?'#papers':'#/')?catalogue.scroll:0):oldScroll):sections[Math.max(0,keep)]?.offsetTop||0,behavior:'instant'});
+ window.scrollTo({top:!p?(change?(oldIndex>=0&&!front&&catalogue.source===location.hash?catalogue.scroll:0):oldScroll):sections[Math.max(0,keep)]?.offsetTop||0,behavior:'instant'});
  navState();sky.paint();
 }
 $('#menu').onclick=()=>menu(!$('#nav').classList.contains('show'));
 $('#language').onclick=()=>{lang=1-lang;render(false)};
 $('#pause').onclick=()=>{art.toggle();updatePause();syncPlayback();if(art.paused)$('video')?.pause();else if(sections[current]?.classList.contains('movie')||index===-1)$('video')?.play().catch(()=>{})};
-document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menu(false);let a=e.target.closest('a');if(a&&a.hash===location.hash&&a.hash.startsWith('#/'))jump(0)});
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menu(false);let a=e.target.closest('a');if(a&&a.hash===location.hash&&a.hash)jump(0)});
 window.addEventListener('hashchange',()=>render());
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape')menu(false);
