@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MMMU</title>
+<meta name="author" content="Xiang Yue et al. · 2023 preprint">
+<meta name="year" content="2023">
+<meta name="topic" content="Multimodal reasoning">
+<meta name="topic-zh" content="多模态推理">
+<meta name="subtitle" content="Multidisciplinary reasoning">
+<meta name="subtitle-zh" content="跨学科多模态理解与推理">
+<meta name="citation_title" content="MMMU: A Massive Multi-discipline Multimodal Understanding and Reasoning Benchmark for Expert AGI">
+<meta name="theme" content="sphere">
+<meta name="cover" content="cover.jpg">
+<meta name="teaser" content="teaser.mp4">
+</head>
+<body>
+<section id="overview" class="screen intro" data-label="Overview" data-label-zh="概览">
+  <div class="visual"><img class="cover" src="cover.jpg" alt=""></div>
+  <div class="wrap layout"><div class="copy">
+    <div class="kicker"><span data-zh="多模态推理">Multimodal reasoning</span><i></i><span data-zh="外部案例">External work</span></div>
+    <h1>MMMU</h1>
+    <h2 data-zh="读懂一张图，离解出一道题还有多远？">From reading a chart to solving a problem</h2>
+    <p data-zh="识别符号只完成了第一步。MMMU 将视觉线索放进真实的大学课程问题，要求模型结合领域知识和题干条件完成推理。">Reading symbols is the first step. MMMU places visual evidence inside college-level problems that require subject knowledge and reasoning.</p>
+    <div class="actions"><button class="primary" data-go="film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 13 8-13 8Z" fill="currentColor"/></svg><strong data-zh="观看短片">Watch film</strong><span>00:12</span></button><button class="link" data-go="lab"><span data-zh="进入实验">Try experiment</span></button>
+      <a class="link" href="https://arxiv.org/abs/2311.16502" target="_blank" rel="noopener noreferrer" data-zh="论文">Paper</a>
+<a class="link" href="https://mmmu-benchmark.github.io/" target="_blank" rel="noopener noreferrer" data-zh="项目主页">Project</a>
+<a class="link" href="https://github.com/MMMU-Benchmark/MMMU" target="_blank" rel="noopener noreferrer" data-zh="代码">Code</a>
+    </div>
+  </div></div>
+  <div class="wrap base"><div class="stats"><div><b>11.5K</b><span data-zh="多模态问题">Questions</span></div><div><b>30</b><span data-zh="学科">Subjects</span></div><div><b>183</b><span data-zh="细分领域">Subfields</span></div></div>
+    <button class="scroll" data-jump="1"><i></i><span data-zh="向下探索">Scroll to explore</span></button>
+  </div>
+</section>
+
+<section id="lab" class="screen laboratory" data-label="Experiment" data-label-zh="交互实验">
+  <div class="wrap reveal duo reasoning"><div class="copy"><div class="kicker" data-zh="交互实验">Interactive experiment</div><h2 data-zh="从图中找出解题依据">Find the visual evidence</h2><p data-zh="依次挑战电路、运动学和条件概率。选择答案后会显示计算过程，再试着判断错误发生在读图、选公式还是计算。三道题均为本站原创。">Solve three original questions on circuits, mechanics and probability. Compare your reasoning with the worked solutions.</p></div>
+    <div id="experiment"></div></div>
+</section>
+
+<section id="methods" class="screen methodology" data-label="Methods" data-label-zh="评测方法">
+  <div class="wrap reveal"><div class="kicker" data-zh="解题路径">Reasoning path</div><h2 data-zh="跨学科多模态理解与推理">Multidisciplinary reasoning</h2><div class="reason-grid"><article><b>01</b><h3 data-zh="视觉感知">Visual perception</h3><p data-zh="题目包含统计图、化学结构式、地图和乐谱等多种图像。模型首先要识别图中符号及其相互关系。">Charts, chemical structures, maps and musical notation require models to decode different visual symbols and relationships.</p></article><article><b>02</b><h3 data-zh="学科知识">Domain knowledge</h3><p data-zh="同一种符号在不同专业里可能代表不同概念。解题需要结合题干和所在领域解释图像。">The same symbol can carry different meanings across disciplines. The question and its domain determine how to read the visual evidence.</p></article><article><b>03</b><h3 data-zh="多步推理">Multi-step reasoning</h3><p data-zh="将题干条件与图中的信息结合，再进行计算或逻辑判断。通过分析错误，可以区分读图失败和推理失败。">Combine written conditions with visual evidence, then calculate or reason through the answer. Error analysis distinguishes misreading from faulty inference.</p></article></div></div>
+</section>
+
+<section id="film" class="screen movie" data-label="Film" data-label-zh="短片">
+  <div class="wrap reveal">
+    <div class="kicker" data-zh="原创示意短片 · 00:12">Illustrative film · 00:12</div>
+    <h2 data-zh="速度曲线里的位移">Displacement under a curve</h2>
+    <div class="cinema">
+      <div class="player"><video playsinline muted preload="metadata" controls poster="cover.jpg" src="teaser.mp4" aria-label="MMMU"></video></div>
+      <div class="chapters"><button class="scene" data-time="0" data-note="Time runs horizontally and velocity vertically. Identify the three motion intervals." data-note-zh="横轴是时间，纵轴是速度。标出加速、匀速和减速三个区间。"><span>00 s</span><strong data-zh="读坐标">Read the axes</strong></button>
+<button class="scene" data-time="4" data-note="Two triangles and one rectangle give areas of 4, 8 and 4." data-note-zh="将曲线下方的面积拆成两个三角形和一个矩形，分别得到 4、8 和 4。"><span>04 s</span><strong data-zh="拆解区域">Split the area</strong></button>
+<button class="scene" data-time="8" data-note="The three areas sum to 16. Velocity times time gives a displacement of 16 meters." data-note-zh="三个面积相加得到 16。速度乘时间的单位是米，因此位移为 16 米。"><span>08 s</span><strong data-zh="核对单位">Check the units</strong></button>
+        <p id="sceneText"></p>
+      </div>
+    </div>
+    <div class="note" data-zh="本站自制的静音演示。点选章节可跳转。">Original silent illustration. Select a chapter to seek.</div>
+  </div>
+</section>
+
+<section id="findings" class="screen conclusions" data-label="Findings" data-label-zh="研究发现">
+  <div class="wrap reveal">
+    <div class="kicker" data-zh="研究发现">Findings</div>
+    <h2 data-zh="读图和推理可能分别出错">Perception and reasoning can fail separately</h2>
+    <div class="insight"><p data-zh="原论文报告 GPT-4V 和 Gemini Ultra 的准确率分别为 56% 和 59%。这组结果反映论文当时的实验设置。">In the original paper, GPT-4V scored 56% and Gemini Ultra scored 59% under the authors’ evaluation protocol.</p><p data-zh="这些数字是原论文的历史结果。网页练习仅说明题型，不能当作 MMMU 测试集或用来估算模型成绩。">These historical scores come from the original paper. The practice questions do not reproduce its test set or estimate benchmark performance.</p></div>
+    <div class="source"><div><h3>MMMU: A Massive Multi-discipline Multimodal Understanding and Reasoning Benchmark for Expert AGI</h3><p>Xiang Yue et al. · 2023 preprint</p></div>
+      <div class="links"><a class="link" href="https://arxiv.org/abs/2311.16502" target="_blank" rel="noopener noreferrer" data-zh="论文">Paper</a>
+<a class="link" href="https://mmmu-benchmark.github.io/" target="_blank" rel="noopener noreferrer" data-zh="项目主页">Project</a>
+<a class="link" href="https://github.com/MMMU-Benchmark/MMMU" target="_blank" rel="noopener noreferrer" data-zh="代码">Code</a></div>
+    </div>
+    <div class="pager" data-paper-nav></div>
+  </div>
+</section>
+</body>
+</html>

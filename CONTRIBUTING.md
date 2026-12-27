@@ -1,97 +1,76 @@
-# 提交一篇论文
+# 给自己的论文做一个项目页
 
-每次只改自己的目录。例如提交 MotionBench 时，将文件放在 `papers/motion-bench/`。不要修改网站公共文件或其他组员的目录。下文的名称和示例网址仅供演示，请换成实际内容。
+每篇论文在私有仓库 [M2Eval/MMEval-SJTU](https://github.com/M2Eval/MMEval-SJTU) 下独占一个文件夹。你决定读者先看什么、怎样操作、如何理解结果。主站提供导航、动态背景、字体、语言切换和转场。**只提交自己的目录，维护者决定何时收录、发布哪个版本。**
 
-## 投稿仓库与迁移
+## 1　建分支
 
-仓库转移到 M2Eval 后，请把每篇论文的分支和 PR 都提交到私有仓库 [M2Eval/MMEval-SJTU](https://github.com/M2Eval/MMEval-SJTU)。请使用自己已获邀请的 GitHub 账号登录。公开仓库 `M2Eval/m2eval.github.io` 仅供维护者发布成品。投稿合并后，由维护者单独决定上线版本。
-
-**首次参与**　确认仓库页面左上角的所有者已经是 `M2Eval`，再完整克隆仓库。
+用自己的 GitHub 账号接受仓库邀请。首次协作时完整克隆仓库。
 
 ```sh
 git clone https://github.com/M2Eval/MMEval-SJTU.git
 cd MMEval-SJTU
 ```
 
-**已有本地副本**　在原仓库目录执行 `git remote -v`。如果 `origin` 指向迁移前的团队仓库，执行下列命令。已有分支、提交和本地修改都会保留。若 `origin` 指向个人 fork，请保留它，只更新指向团队仓库的远程地址。
-
-```sh
-git remote set-url origin https://github.com/M2Eval/MMEval-SJTU.git
-git remote -v
-git fetch origin
-```
-
-**新建投稿**　开始制作前，确认手头修改已保存到合适的分支。以下示例请替换成自己的论文简称。已有投稿分支可直接继续使用。
+已有工作副本时，在仓库根目录运行 `git remote -v`。如仍指向旧账号，用 `git remote set-url origin https://github.com/M2Eval/MMEval-SJTU.git` 更新。确认手头改动已保存，然后从 main 建分支。下文用 motion-bench 举例，请换成自己的论文简称，使用字母开头的小写英文、数字和短横线。
 
 ```sh
 git switch main
-git pull --ff-only origin main
+git pull --ff-only
 git switch -c paper/motion-bench
+mkdir -p papers/motion-bench
 ```
 
-## 1　选择一种方式
+## 2　设计自己的页面
 
-**统一模板**　把仓库根目录的 [paper-template.json](paper-template.json) 复制到自己的目录并改名为 `paper.json`。填入论文信息即可生成专题页。可以只写英文，也可以按中文在前、英文在后的顺序填写双语内容。
+在这个文件夹里写 `index.html`。主站读取标准 HTML 的 `<title>` 作为目录简称，并将 `<body>` 内的内容挂到主站导航下。正文可以是连续长页、若干屏、交互图、可控视频或一个完整实验。无需填写 JSON，也没有规定的屏数和顺序。
 
-**已有独立主页**　在 paper.json 里加 `projectUrl`。读者可以从专题的 Project page 链接进入已有网站。
+- **样式**可以写在同目录的 `style.css`。文件随页面载入，切走时移除。用 `main[data-paper="motion-bench"]` 或项目专属类限定范围，避免修改主导航或其他项目。
+- **交互**可以写在同目录的 `page.js`。两个文件均由主站自动加载，无需写引用标签。将脚本和样式放在这两个文件中，避免内联脚本。使用浏览器原生 API，无需 npm。若用其他框架，请先在本地打包成可直接执行的脚本。
+- **媒体**放在本目录或子目录，用相对路径，例如 `assets/plot.webp`。构建器会收集 HTML 的 `src`、`poster`、`href` 及 CSS 的 `url()`。文件名请用英文字母、数字、短横线、点和下划线，以字母或数字开头。外链请用 HTTPS。只在 JS 中引用的本地资源需在 head 里用 `<meta name="asset" content="assets/data.json">` 声明，在代码里通过 `api.asset("assets/data.json")` 获取地址。用 fetch 读取数据时请用下方本地服务器预览。
+- **目录预览**在 head 中按需写入标准的 meta 标签，例如 `<meta name="teaser" content="teaser.mp4">`。可选名称包括 `author`、`citation_title`、`year`、`topic`、`topic-zh`、`subtitle`、`subtitle-zh`、`cover` 和 `teaser`。封面和视频只在访客悬停或用键盘聚焦该项时预览。目录不强制提供视频。
 
-**自带网页文件**　将静态页面存成同一目录下的 index.html，在 paper.json 里写入 `"page": "index.html"`，把页面依赖的样式、图片和脚本逐一写入 assets 数组。用相对路径引用它们。栏目中的 Project page 链接会打开你的完整页面，原有全站导航和专题样式保持不变。
+### 视觉与交互约定
 
-```text
-papers/motion-bench/
-  paper.json
-  index.html
-  cover.jpg
-  teaser.mp4
-  assets/
-    figure.png
-    paper.css
-```
+保留深色动态背景、浅色衬线标题和清晰的无衬线正文。复用 `var(--serif)`、`var(--ink)`、`var(--body)`、`var(--blue)`、`var(--line)`。留出顶部导航空间，窄屏让图和控件按阅读顺序排布。默认写英文，纯文本节点可用 `data-zh` 标注中文，复杂图表可读取 `api.lang`。请用真实数据并标明来源，示意实验要明确标注。音频由用户主动开启。
 
-只有 paper.json 是必需的。若不带自制页面，省略 page 和 assets 即可。用已有静态网页时，只提交可以在浏览器直接运行的成品。不要提交 node_modules、开发凭据、审稿信息、未授权素材或原始数据。
+想使用主站的逐屏过渡时，给任意章节加 `class="screen"`，用 `data-label` 和 `data-label-zh` 指定侧边导航文字。内部的 `.wrap` 控制内容宽度，`.reveal` 控制入场动画。按钮用 `data-go="章节的id"` 跳转。需要文末上下篇导航时可放置 `<div class="pager" data-paper-nav></div>`。连续长页也可以不用这些约定。
 
-## 2　填写信息
+交互脚本可以定义 `mount(root, api)`。进入页面和切换语言时调用一次。下面的代码只展示怎样绑定滑块，控件的布局由你设计。
 
-```json
-{
-  "name": "MotionBench",
-  "year": 2026,
-  "topic": ["视频评测", "Video evaluation"],
-  "title": ["视频中的运动一致性", "Motion consistency in video"],
-  "author": "Authors · Venue",
-  "summary": ["研究问题和方法。", "Research question and approach."],
-  "paperUrl": "https://example.org/paper",
-  "codeUrl": "https://example.org/code",
-  "cover": "cover.jpg",
-  "video": "teaser.mp4",
-  "page": "index.html",
-  "assets": ["assets/figure.png", "assets/paper.css"]
+```js
+function mount(root, api) {
+  const slider = root.querySelector('input[type="range"]')
+  const output = root.querySelector('output')
+  const update = () => { output.textContent = slider.value + ' ms' }
+  slider.addEventListener('input', update, { signal: api.signal })
+  update()
 }
 ```
 
-- 必填字段为 name、year、topic、title、summary。目录名以小写英文字母开头，只用小写英文字母、数字和短横线，最多 64 个字符。目录名就是稳定链接中的标识，请勿与他人重名。
-- 可选字段包括 author、paperTitle、finding、tags、paperUrl、projectUrl、codeUrl、cover、video、page 和 assets。不提供的字段直接删掉。外部网址使用 HTTPS。
-- 专题可以增加统计数据 `"stats": [["120", "视频", "Videos"]]`，评测方法 `"axes": [["时序", "Timing", "中文说明", "English description"]]`，或短片章节 `"scenes": [[0, "概览", "Overview", "中文说明", "English description"]]`。章节按起始秒数升序排列。
-- 请用相对路径和简短英文文件名。封面支持 JPG、PNG、WebP、AVIF，短片支持 MP4、WebM。cover 和 video 声明的文件无需在 assets 重复列出。
+`root` 是当前项目的 main 元素。离开页面时 `api.signal` 自动取消监听。可返回一个带有 `draw(seconds)`、`sync()`、`destroy()` 中任意方法的对象。主站暂停时会停止 draw，调用 sync。用 `api.paused()` 检查状态，在 destroy 中释放音频、定时器和图形资源。`api.back` 与 `api.next` 提供返回目录和下一篇地址。请勿在页面内写密钥或未公开的材料，脚本与主站在同一个页面中运行。
 
-## 3　预览并提交
+参考 [THEval 的波形与音频](papers/theval/page.js)、[VBench 的视频对比](papers/vbench/) 或 [MMMU 的交互答题](papers/mmmu/)。三个外部案例仅供参考，可自行设计其他形式。
 
-在完整克隆的私有仓库根目录运行以下命令。预览使用 Python 3.9 及以上版本，无需安装依赖。
+## 3　预览和检查
+
+在仓库根目录运行，使用 Python 3.9 或更新版本。
 
 ```sh
 python3 atlas.py check motion-bench
 python3 atlas.py preview motion-bench
 ```
 
-打开终端给出的本地链接，确认中英文、封面、资源链接以及视频。确认后只提交自己的目录。
+打开命令输出的地址，确认当前项目在目录中标为内部预览。请检查窄屏、语言切换、键盘导航、暂停动画、离开页面后声音停止，以及论文和代码链接。需要 HTTP 时运行 `python3 -m http.server 8000 --bind 127.0.0.1 --directory _preview`，访问 `http://127.0.0.1:8000/#/motion-bench`。
+
+## 4　只提交自己的工作
 
 ```sh
-git add -- papers/motion-bench/
-git diff --cached --stat
+git add -- papers/motion-bench
+git diff --cached --name-only
 git commit -m "Add MotionBench project page"
 git push -u origin paper/motion-bench
 ```
 
-打开 [M2Eval/MMEval-SJTU 的 Pull requests](https://github.com/M2Eval/MMEval-SJTU/pulls)，选择 New pull request。确认 base 为 `main`、compare 为 `paper/motion-bench`，检查差异只涉及自己的论文目录。注明可以公开的版本、论文链接、预览截图，以及需要暂缓公开的内容。若只使用 GitHub 网页，可先在自己的分支选择 Add file → Create new file，填写 `papers/motion-bench/paper.json`，再到该目录通过 Upload files 添加素材，最后发起 Pull Request。
+确认文件列表只涉及自己的论文后再运行 commit。进入 [Pull Requests](https://github.com/M2Eval/MMEval-SJTU/pulls)，选择 **New pull request**，以 main 为目标分支，选择刚推送的分支。简述论文、交互操作、使用的素材和可公开时间，附上桌面及手机预览截图。修改时继续向同一分支提交即可。
 
-维护者决定是否收录及何时发布。在同一目录内更新页面时，继续按单篇论文提交即可。其他人的新提交不会改变你已收录的版本。
+合并进私有仓库后，维护者仍需单独收录并发布。组员无需修改首页、收录清单或公开仓库。后续更新沿用同一个论文目录，重新从最新 main 建分支。

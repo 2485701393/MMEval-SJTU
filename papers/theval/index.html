@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>THEval</title>
+<meta name="author" content="Nabyl Quignon, Baptiste Chopin, Yaohui Wang, Antitza Dantcheva · 2025">
+<meta name="year" content="2025">
+<meta name="topic" content="Digital humans">
+<meta name="topic-zh" content="数字人评测">
+<meta name="subtitle" content="Talking head generation">
+<meta name="subtitle-zh" content="说话人视频生成评测">
+<meta name="citation_title" content="THEval. Evaluation Framework for Talking Head Video Generation">
+<meta name="theme" content="face">
+<meta name="cover" content="cover.jpg">
+<meta name="teaser" content="teaser.mp4">
+</head>
+<body>
+<section id="overview" class="screen intro" data-label="Overview" data-label-zh="概览">
+  <div class="visual"><img class="cover" src="cover.jpg" alt=""></div>
+  <div class="wrap layout"><div class="copy">
+    <div class="kicker"><span data-zh="数字人评测">Digital humans</span><i></i><span data-zh="外部案例">External work</span></div>
+    <h1>THEval</h1>
+    <h2 data-zh="口型对得上，表情就自然吗？">Does lip sync make a face feel real?</h2>
+    <p data-zh="一个人说话时，眉毛、眼睛和头部会一起传递语气。THEval 把这些变化与画质、同步性分开评估，让数字人的细微失真更容易被发现。">A speaker’s brows, eyes and head convey more than mouth movement. THEval examines motion, quality and timing separately.</p>
+    <div class="actions"><button class="primary" data-go="film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 13 8-13 8Z" fill="currentColor"/></svg><strong data-zh="观看短片">Watch film</strong><span>00:12</span></button><button class="link" data-go="lab"><span data-zh="进入实验">Try experiment</span></button>
+      <a class="link" href="https://arxiv.org/abs/2511.04520" target="_blank" rel="noopener noreferrer" data-zh="论文">Paper</a>
+    </div>
+  </div></div>
+  <div class="wrap base"><div class="stats"><div><b>85,000</b><span data-zh="生成视频">Videos</span></div><div><b>17</b><span data-zh="生成模型">Models</span></div><div><b>8</b><span data-zh="评测指标">Metrics</span></div></div>
+    <button class="scroll" data-jump="1"><i></i><span data-zh="向下探索">Scroll to explore</span></button>
+  </div>
+</section>
+
+<section id="film" class="screen movie" data-label="Film" data-label-zh="短片">
+  <div class="wrap reveal">
+    <div class="kicker" data-zh="原创示意短片 · 00:12">Illustrative film · 00:12</div>
+    <h2 data-zh="从一张脸到三类信号">Three signals in one face</h2>
+    <div class="cinema">
+      <div class="player"><video playsinline muted preload="metadata" controls poster="cover.jpg" src="teaser.mp4" aria-label="THEval"></video></div>
+      <div class="chapters"><button class="scene" data-time="0" data-note="Eye, nose and contour landmarks give a reference for comparing frames. These markers are illustrative." data-note-zh="定位眼睛、鼻梁和面部轮廓，为逐帧观察提供参照。画面上的点位是人工放置的示意标记。"><span>00 s</span><strong data-zh="定位面部">Locate the face</strong></button>
+<button class="scene" data-time="4" data-note="Watch the brow and eye regions. In real footage their motion and timing help characterize expression." data-note-zh="观察左右眉眼区域。真实视频中，可以检查两侧动作的强度和时序是否自然。"><span>04 s</span><strong data-zh="观察表情">Study expression</strong></button>
+<button class="scene" data-time="8" data-note="Two synthetic signals move from a 240 ms offset into alignment. Compare when the peaks occur." data-note-zh="两条合成曲线从相差 240 毫秒逐渐对齐。关注峰值出现的时刻，而非曲线的高度。"><span>08 s</span><strong data-zh="对齐时间">Align the signals</strong></button>
+        <p id="sceneText"></p>
+      </div>
+    </div>
+    <div class="note" data-zh="本站自制的静音演示。点选章节可跳转。">Original silent illustration. Select a chapter to seek.</div>
+  </div>
+</section>
+
+<section id="lab" class="screen laboratory" data-label="Experiment" data-label-zh="交互实验">
+  <div class="wrap reveal duo"><div class="copy"><div class="kicker" data-zh="交互实验">Interactive experiment</div><h2 data-zh="把两条信号对齐">Bring the signals into sync</h2><p data-zh="播放合成元音，拖动滑块让动作信号提前或延后。竖线经过两条曲线的峰值时，观察它们是否重合。肖像是静态的，偏移量只作用于模拟信号。">Play the vowel sample and shift the motion signal. Watch the peaks cross the playhead. The portrait stays still and only the synthetic timing changes.</p></div>
+    <div id="experiment"></div></div>
+</section>
+
+<section id="methods" class="screen methodology" data-label="Methods" data-label-zh="评测方法">
+  <div class="wrap reveal duo"><div class="copy"><div class="kicker" data-zh="评测方法">Methodology</div><h2 data-zh="说话人视频生成评测">Talking head generation</h2><p data-zh="口型同步了，数字人就自然了吗？THEval 同时考察面部画质、动作自然度和音画同步，定位说话人视频中的细微失真。">Is lip sync enough? THEval examines facial quality, natural movement and audiovisual synchronization in generated talking heads.</p></div>
+    <div class="methods"><button class="axis"><span data-zh="面部质量">Facial quality</span><span class="symbol"></span></button><p hidden data-zh="检查面部局部的生成瑕疵。清晰的背景和稳定的镜头可能让整段视频看起来不错，却掩盖了嘴部的失真。">Look for artifacts in the face itself. A sharp background and stable framing can mask distortions near the mouth.</p>
+<button class="axis"><span data-zh="动作自然度">Naturalness</span><span class="symbol"></span></button><p hidden data-zh="分别分析头部、嘴部和眉毛的动态。即使嘴唇随语音变化，眉眼和头部长期静止也会让表情显得僵硬。">Inspect head, mouth and eyebrow dynamics separately. A face may articulate words accurately while the upper face stays unnaturally still.</p>
+<button class="axis"><span data-zh="音画同步">Synchronization</span><span class="symbol"></span></button><p hidden data-zh="检查语音和嘴部运动在时间上是否匹配，把口型偏移与面部画质问题分开评估。">Compare the timing of speech and mouth movement to distinguish misalignment from visual artifacts.</p></div></div>
+</section>
+
+<section id="findings" class="screen conclusions" data-label="Findings" data-label-zh="研究发现">
+  <div class="wrap reveal">
+    <div class="kicker" data-zh="研究发现">Findings</div>
+    <h2 data-zh="同步只是自然感的一部分">Timing is only part of realism</h2>
+    <div class="insight"><p data-zh="在论文测试的 17 个模型中，许多方法已经能较好地同步口型，但表情的丰富度和局部细节仍有提升空间。">Across the 17 models, many achieved strong lip synchronization while expressive motion and artifact-free details remained challenging.</p><p data-zh="同步指标可以定位语音与动作之间的时间差。要了解表情是否生动，还需分别观察眉眼、头部运动和局部画质。">Timing can reveal a delay. Expressiveness also depends on brow movement, head motion and local visual fidelity.</p></div>
+    <div class="source"><div><h3>THEval. Evaluation Framework for Talking Head Video Generation</h3><p>Nabyl Quignon, Baptiste Chopin, Yaohui Wang, Antitza Dantcheva · 2025</p></div>
+      <div class="links"><a class="link" href="https://arxiv.org/abs/2511.04520" target="_blank" rel="noopener noreferrer" data-zh="论文">Paper</a></div>
+    </div>
+    <div class="pager" data-paper-nav></div>
+  </div>
+</section>
+</body>
+</html>
