@@ -1,14 +1,18 @@
 # Eval Atlas
 
-[团队主页](https://2485701393.github.io/eval-atlas/) · [研究目录](https://2485701393.github.io/eval-atlas/#research) · [论文索引](https://2485701393.github.io/eval-atlas/#papers)
+[团队主页](https://m2eval.github.io/) · [研究目录](https://m2eval.github.io/#research) · [论文索引](https://m2eval.github.io/#papers)
 
 这个私有仓库保存网站框架和组员的投稿。公开站点只接收维护者选定的发布文件。首页默认英文，可切换中文。
 
-## 组员提交
+## 每篇论文一个目录
 
-只需新建自己的 `papers/<论文简称>/` 目录。复制 [论文模板](paper-template.json) 到这个目录并命名为 `paper.json`。可以直接用网站统一模板，也可以带上自己的静态页面、图片、视频或已有项目网址。
+在 [papers/](papers/) 中新建自己的文件夹，编写 index.html，按需添加 style.css、page.js 和媒体。页面结构和实验由作者设计。主站自动读取标题和可选的 HTML 元数据，提供导航、语言切换、背景、字体和转场。请先阅读 [从制作到提交的操作指南](CONTRIBUTING.md)。
 
-请看 [组员投稿指南](CONTRIBUTING.md)。每篇论文单独提交一个 Pull Request，作者无需修改首页、导航、全站脚本或收录清单。合并投稿不会自动上线。
+- [THEval](papers/theval/) 用可调整的双轨波形说明音画偏移。
+- [VBench](papers/vbench/) 先让读者动手比较视频，再观看短片。
+- [MMMU](papers/mmmu/) 通过答题和并列的推理说明组织内容。
+
+运行 `python3 atlas.py preview` 即可在本地查看当前选定的版本。查看尚未收录的论文时在命令末尾加上该论文的文件夹名。
 
 ## 维护者收录
 
@@ -39,9 +43,9 @@ git commit -m "Include motion-bench in Eval Atlas"
 git push
 ```
 
-5. 将 `dist/` **内部的发布文件**同步到 [公开仓库](https://github.com/2485701393/eval-atlas) 的 main 分支根目录。普通新增只需更新生成的 index.html 和这篇论文的新素材，保留相对路径。检查 Git 变更列表后再提交。GitHub Pages 会从这个公开仓库部署。
+5. 将 `dist/` **内部的发布文件**同步到 [公开仓库](https://github.com/M2Eval/m2eval.github.io) 的 main 分支根目录。同步时保持 `index.html` 和 `papers/<论文简称>/` 的相对位置，按变更清单核对替换或删除的素材。检查 Git 变更列表后再提交。GitHub Pages 会从这个公开仓库部署。
 
-没有任何命令会替你推送到公开仓库。不要把整个私有仓库、`_preview/`、`paper.json`、`collection.json` 或源码 ZIP 上传到公开仓库。浏览器能够读取发布的前端脚本和所有展示素材。
+没有任何命令会替你推送到公开仓库。不要把整个私有仓库、`_preview/`、`collection.json` 或源码 ZIP 上传到公开仓库。浏览器能够读取发布的前端脚本和所有展示素材。
 
 ## 增量更新
 
@@ -51,8 +55,8 @@ git push
 - 要撤下某篇，从清单中移除对应项，重新检查并同步发布目录。若有公开素材也要在公开仓库中单独核对移除。公开 Git 历史仍可能保留过去的文件。
 - 这是团队分工约定。收录清单并非 GitHub 权限边界。仅邀请受信任的组员加入私有仓库，公开仓库写入权限由维护者保留。不要在任一仓库提交密钥或受保密要求限制的原稿。
 
-## 站点框架
+## 主站和外部案例
 
-`app.js` 控制路由与首页动效，`style.css` 控制统一样式，`experiments.js` 提供交互实验。根目录的 index.html 是框架入口。要查看包含组员论文的完整版本，请运行 preview 或 release。
+[site/app.js](site/app.js) 管理首页、研究目录和路由，[site/style.css](site/style.css) 提供视觉规范，[site/experiments.js](site/experiments.js) 提供动画和绘图工具。每个作者的代码仅在对应路由初始化。审稿时请检查脚本、网络请求和公开素材，页面代码与主站共用执行环境。
 
-目前的三个外部案例为 [THEval](https://arxiv.org/abs/2511.04520)、[VBench](https://arxiv.org/abs/2311.17982) 和 [MMMU](https://arxiv.org/abs/2311.16502)。短片和练习为本站制作的示意内容，数字人封面是 AI 生成的虚构成年人物。后续可由维护者在 research.js 中关闭示例展示。关闭展示不会删除已经发布的素材。
+[site/examples.txt](site/examples.txt) 列出内置外部案例，每行一个目录名。它们随主站一同更新。删除对应行即可在下次构建时撤下案例，清空该文件可隐藏全部案例。三个示意短片及练习由本站制作，THEval 封面为 AI 生成的虚构成年人物。团队论文只通过收录命令加入，保留独立的版本记录。

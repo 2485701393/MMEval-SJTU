@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VBench</title>
+<meta name="author" content="Ziqi Huang et al. · CVPR 2024">
+<meta name="year" content="2024">
+<meta name="topic" content="Video generation">
+<meta name="topic-zh" content="视频生成评测">
+<meta name="subtitle" content="Evaluating video generation">
+<meta name="subtitle-zh" content="视频生成质量的多维评测">
+<meta name="citation_title" content="VBench: Comprehensive Benchmark Suite for Video Generative Models">
+<meta name="theme" content="frames">
+<meta name="cover" content="cover.jpg">
+<meta name="teaser" content="teaser.mp4">
+</head>
+<body>
+<section id="overview" class="screen intro" data-label="Overview" data-label-zh="概览">
+  <div class="visual"><img class="cover" src="cover.jpg" alt=""></div>
+  <div class="wrap layout"><div class="copy">
+    <div class="kicker"><span data-zh="视频生成评测">Video generation</span><i></i><span data-zh="外部案例">External work</span></div>
+    <h1>VBench</h1>
+    <h2 data-zh="每一帧都清晰，为什么视频还是不自然？">Sharp frames, uneven motion</h2>
+    <p data-zh="当主体转动，忽然停顿的一帧、轮廓的轻微漂移，都可能打断连续感。VBench 用独立维度描述视频模型的不同失误。">When a subject rotates, one held frame or a drifting contour can interrupt the illusion of motion. VBench examines these failures independently.</p>
+    <div class="actions"><button class="primary" data-go="film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 13 8-13 8Z" fill="currentColor"/></svg><strong data-zh="观看短片">Watch film</strong><span>00:12</span></button><button class="link" data-go="lab"><span data-zh="进入实验">Try experiment</span></button>
+      <a class="link" href="https://arxiv.org/abs/2311.17982" target="_blank" rel="noopener noreferrer" data-zh="论文">Paper</a>
+<a class="link" href="https://vchitect.github.io/VBench-project/" target="_blank" rel="noopener noreferrer" data-zh="项目主页">Project</a>
+<a class="link" href="https://github.com/Vchitect/VBench" target="_blank" rel="noopener noreferrer" data-zh="代码">Code</a>
+    </div>
+  </div></div>
+  <div class="wrap base"><div class="stats"><div><b>16</b><span data-zh="评测维度">Dimensions</span></div><div><b>2</b><span data-zh="一级类别">Categories</span></div><div><b>2024</b><span data-zh="CVPR 发表">CVPR</span></div></div>
+    <button class="scroll" data-jump="1"><i></i><span data-zh="向下探索">Scroll to explore</span></button>
+  </div>
+</section>
+
+<section id="lab" class="screen laboratory" data-label="Experiment" data-label-zh="交互实验">
+  <div class="wrap reveal duo bench-pair"><div id="experiment"></div>
+    <div class="copy"><div class="kicker" data-zh="交互实验">Interactive experiment</div><h2 data-zh="隔离一种干扰">Isolate a single artifact</h2><p data-zh="先移除干扰，再选择卡顿、抖动或亮度波动。逐渐增加强度，观察哪种变化最先影响观看体验。这里使用实时三维渲染，不运行视频生成模型。">Clear the effect, choose a distortion and raise its intensity. These are real-time renders, independent of any generation model.</p></div></div>
+</section>
+
+<section id="film" class="screen movie" data-label="Film" data-label-zh="短片">
+  <div class="wrap reveal">
+    <div class="kicker" data-zh="原创示意短片 · 00:12">Illustrative film · 00:12</div>
+    <h2 data-zh="同一段运动，三种失真">One motion, three distortions</h2>
+    <div class="cinema">
+      <div class="player"><video playsinline muted preload="metadata" controls poster="cover.jpg" src="teaser.mp4" aria-label="VBench"></video></div>
+      <div class="chapters"><button class="scene" data-time="0" data-note="The left object rotates continuously. The right updates five times per second. Compare their orientations." data-note-zh="左边连续旋转，右边每秒只更新五次。对比同一时刻两个物体的朝向。"><span>00 s</span><strong data-zh="运动采样">Sampling</strong></button>
+<button class="scene" data-time="4" data-note="The rotations match, but a horizontal shift affects the right object. The trace reveals the variation." data-note-zh="保持旋转速度一致，只在右侧加入水平方向的偏移。下方的轨迹显示短时波动。"><span>04 s</span><strong data-zh="位置抖动">Jitter</strong></button>
+<button class="scene" data-time="8" data-note="The rotation stays the same while exposure changes on the right. Separate this from the moving highlights." data-note-zh="转动方式不变，只改变右侧画面亮度，观察表面反光和整体明暗之间的区别。"><span>08 s</span><strong data-zh="亮度波动">Exposure</strong></button>
+        <p id="sceneText"></p>
+      </div>
+    </div>
+    <div class="note" data-zh="本站自制的静音演示。点选章节可跳转。">Original silent illustration. Select a chapter to seek.</div>
+  </div>
+</section>
+
+<section id="methods" class="screen methodology" data-label="Methods" data-label-zh="评测方法">
+  <div class="wrap reveal duo"><div class="copy"><div class="kicker" data-zh="评测方法">Methodology</div><h2 data-zh="视频生成质量的多维评测">Evaluating video generation</h2><p data-zh="画面清晰的视频，主体可能在下一帧变了模样。VBench 将视频质量拆成独立维度，分别检验时间一致性、运动表现和语义对齐。">A sharp video can still lose its subject from one frame to the next. VBench isolates temporal consistency, motion quality and prompt alignment.</p></div>
+    <div class="methods"><button class="axis"><span data-zh="时间一致性">Temporal consistency</span><span class="symbol"></span></button><p hidden data-zh="跟踪视频中的主体与背景，检查外观是否突然改变，以及相邻帧之间是否出现异常闪烁。">Track subject and background appearance over time, looking for identity changes and unexpected flicker.</p>
+<button class="axis"><span data-zh="运动表现">Motion quality</span><span class="symbol"></span></button><p hidden data-zh="把动作幅度和运动平滑度分开考察。几乎静止的画面可能很稳定，却无法完成要求的大幅度运动。">Separate the amount of motion from its smoothness. A nearly static clip may look stable while failing a dynamic prompt.</p>
+<button class="axis"><span data-zh="语义对齐">Prompt alignment</span><span class="symbol"></span></button><p hidden data-zh="对照提示词中的物体、动作和空间关系，检查生成内容是否满足描述中的多个约束。">Check objects, actions and spatial relations against the prompt to see whether multiple constraints hold at once.</p></div></div>
+</section>
+
+<section id="findings" class="screen conclusions" data-label="Findings" data-label-zh="研究发现">
+  <div class="wrap reveal">
+    <div class="kicker" data-zh="研究发现">Findings</div>
+    <h2 data-zh="不同失误需要不同的测试">Different failures need different tests</h2>
+    <div class="insight"><p data-zh="VBench 为不同维度分别设计提示词和评测方法，并收集人类偏好标注，检验自动指标与人的判断是否一致。">Each dimension has its own prompts and evaluation procedure. Human preference annotations test how closely automatic scores follow human judgments.</p><p data-zh="静止画面可以很稳定，但也可能漏掉提示词要求的动作。需要同时检查运动幅度、平滑程度和语义匹配。">A still image may be stable yet omit the requested action. Consider motion extent, smoothness and prompt alignment together.</p></div>
+    <div class="source"><div><h3>VBench: Comprehensive Benchmark Suite for Video Generative Models</h3><p>Ziqi Huang et al. · CVPR 2024</p></div>
+      <div class="links"><a class="link" href="https://arxiv.org/abs/2311.17982" target="_blank" rel="noopener noreferrer" data-zh="论文">Paper</a>
+<a class="link" href="https://vchitect.github.io/VBench-project/" target="_blank" rel="noopener noreferrer" data-zh="项目主页">Project</a>
+<a class="link" href="https://github.com/Vchitect/VBench" target="_blank" rel="noopener noreferrer" data-zh="代码">Code</a></div>
+    </div>
+    <div class="pager" data-paper-nav></div>
+  </div>
+</section>
+</body>
+</html>

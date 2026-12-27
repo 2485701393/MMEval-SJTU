@@ -1,3 +1,4 @@
+const brand='Eval Atlas';
 const $=s=>document.querySelector(s);
 const icons={
  globe:'<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M3 12h18"/>',
@@ -11,7 +12,7 @@ const icons={
 };
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
 let lang=1,index=-1;
-const t=x=>x[lang],href=p=>p?'#/'+p.id:'#/',go=p=>'<a href="'+href(p)+'">'+p.name+'</a>';
+const t=x=>x[lang],href=p=>p?'#/'+p.id:'#/';
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const attr=s=>safe(s).replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -25,13 +26,10 @@ function menu(open){$('#nav').classList.toggle('show',open);$('#menu').innerHTML
 let sections=[],current=0,observer=null,autoPlay=true,loopFrame,clock=0,lastTick=0;
 const mx=(a,b)=>lang?b:a;
 const num=x=>String(x).padStart(2,'0');
-const links=p=>p.links.map(l=>'<a class="link" href="'+attr(l[2])+'" target="_blank" rel="noopener noreferrer">'+safe(l[lang])+'</a>').join('');
-const stats=p=>'<div class="stats">'+p.stats.map(a=>'<div><b>'+safe(a[0])+'</b><span>'+safe(a[1+lang])+'</span></div>').join('')+'</div>';
 function jump(n){
  const el=sections[n];if(!el)return;
  el.scrollIntoView({behavior:motion.matches||art.paused?'instant':'smooth',block:'start'});
 }
-function cover(p){return poster(p)?'<img class="cover" alt="" src="'+attr(poster(p))+'">':''}
 const batchSize=12;
 const catalogue={term:'',topic:'',year:'',limit:batchSize,scroll:0,source:'#research'};
 if(window.history && 'scrollRestoration' in window.history)window.history.scrollRestoration='manual';
@@ -44,13 +42,13 @@ function normalize(p){
  return r;
 }
 {
- const entries=[...teamWorks,...projects.filter(p=>!p.external||showExamples)];
+ const entries=projects;
  const seen=new Set();
  const valid=entries.filter(p=>{if(typeof p?.id!=='string'||!/^[a-z0-9][a-z0-9_-]*$/i.test(p.id)||seen.has(p.id))return false;seen.add(p.id);return true;});
  projects.splice(0,projects.length,...valid.map(normalize).sort((a,b)=>(+b.yearText||0)-(+a.yearText||0)));
 }
-const poster=p=>p.cover||(p.media?media(p.media,'jpg'):'');
-const film=p=>p.video||(p.media?media(p.media,'mp4'):'');
+const poster=p=>p.cover||'';
+const film=p=>p.video||'';
 let drawIndex=null,clearTeaser=null;
 const isPapers=()=>location.hash==='#papers';
 // The homepage describes the group. Projects and their filters live in the directory.
@@ -289,58 +287,35 @@ function directory(){
  $('#more').onclick=()=>{catalogue.limit+=batchSize;refresh(false,true)};
  refresh(false);
 }
+let pageScope;
 function project(p){
- const story=Object.hasOwn(chapters,p.story||p.id)?chapters[p.story||p.id]:null;
- const c=story||{question:p.title,lead:p.summary,film:p.title,scenes:p.axes,task:p.title,guide:p.summary,conclusion:p.title,limit:['','']};
- const next=projects[(index+1)%projects.length];
- const segments=p.scenes||(story?c.scenes.map((a,i)=>[i*4,...a]):[]);
- const tabs=segments.map(a=>'<button class="scene"><span>'+num(a[0])+' s</span>'+safe(a[lang+1])+'</button>').join('');
- const method=p.axes.map((a,i)=>'<button class="axis"><span>'+safe(a[lang])+'</span><span class="symbol"></span></button><p hidden>'+safe(a[lang+2])+'</p>').join('');
- const label=mx('原创示意短片','Illustrative film');
- $('main').innerHTML=
- '<section class="screen intro"><div class="visual">'+cover(p)+'</div><div class="wrap layout"><div class="copy"><div class="kicker">'+safe(t(p.topic))+'<i></i>'+role(p)+'</div><h1>'+safe(p.name)+'</h1><h2>'+safe(t(c.question))+'</h2><p>'+safe(t(c.lead))+'</p><div class="actions"><button class="primary" data-jump="1">'+icon('play')+mx('观看短片','Watch film')+'<span>00:12</span></button><button class="link" data-jump="2">'+mx('进入实验','Try experiment')+'</button></div></div></div><div class="wrap base">'+stats(p)+'<button class="scroll" data-jump="1"><i></i>'+mx('向下探索','Scroll to explore')+'</button></div></section>'+
- '<section class="screen movie"><div class="wrap reveal"><div class="kicker">'+label+'<i></i> 00:12</div><h2>'+safe(t(c.film))+'</h2><div class="cinema"><div class="player"><video playsinline muted preload="metadata" controls poster="'+attr(poster(p))+'" src="'+attr(film(p))+'" aria-label="'+attr(p.name)+' '+label+'"></video></div><div class="chapters">'+tabs+'<p id="sceneText"></p></div></div><div class="note">'+mx('本站自制的静音演示，非原论文视频。点选章节可跳转。','Original silent illustration, separate from the source paper. Select a chapter to seek.')+'</div></div></section>'+
- '<section class="screen laboratory"><div class="wrap reveal duo"><div class="copy"><div class="kicker">'+mx('交互实验','Interactive experiment')+'</div><h2>'+safe(t(c.task))+'</h2><p>'+safe(t(c.guide))+'</p></div><div id="experiment"></div></div></section>'+
- '<section class="screen methodology"><div class="wrap reveal duo"><div class="copy"><div class="kicker">'+mx('评测方法','Methodology')+'</div><h2>'+safe(t(p.title))+'</h2><p>'+safe(t(p.summary))+'</p></div><div class="methods">'+method+'</div></div></section>'+
- '<section class="screen conclusions"><div class="wrap reveal"><div class="kicker">'+mx('研究发现','Findings')+'</div><h2>'+safe(t(c.conclusion))+'</h2><div class="insight"><p>'+safe(t(p.finding))+'</p><p>'+safe(t(c.limit))+'</p></div><div class="source"><div><h3>'+safe(p.paperTitle)+'</h3><p>'+safe(p.author)+'</p></div><div class="links">'+links(p)+'</div></div><div class="pager"><a href="#research">'+mx('全部研究','All studies')+'</a><a href="'+href(next)+'">'+mx('下一项研究','Next study')+'<em>'+safe(next.name)+'</em></a></div></div></section>';
- const image=$('.visual img');
- if(image)image.onerror=()=>image.remove();
- mountExperiment(p,false);
- const hasDemo=!!$('#experiment').childElementCount;
- if(!film(p))$('.movie').remove();
- if(!hasDemo)$('.laboratory').remove();
- if(!p.axes.length)$('.methodology').remove();
- if(!p.finding[0]&&!p.paperTitle&&!p.author&&!p.links.length)$('.conclusions').remove();
- const backLabel=catalogue.source==='#papers'?mx('返回论文索引','Back to publications'):mx('返回研究目录','Back to index');
- const backLink='<a href="'+catalogue.source+'" class="link">'+backLabel+'</a>';
- const pagerLink=$('.pager a');
- if(pagerLink){pagerLink.href=catalogue.source;pagerLink.textContent=backLabel}
- if(!p.stats.length)$('.base').remove();
- if(!p.media){
- if($('.movie .kicker'))$('.movie .kicker').textContent=mx('项目短片','Project film');
- if($('.movie .note'))$('.movie .note').textContent=segments.length?mx('选择章节可跳转。','Select a chapter to seek.'):'';
- if(!segments.length&&$('.cinema')){$('.chapters').remove();$('.cinema').classList.add('filmOnly')}
- document.querySelectorAll('.kicker,.primary').forEach(el=>{if(el.querySelector('span'))el.querySelector('span').remove();else if(el.textContent.includes('00:12'))el.lastChild.textContent=''})}
- if(!film(p))$('.actions .primary').remove();
- if(!hasDemo)$('.actions .link').remove();
- if(!film(p)&&!hasDemo){
-  $('.actions').innerHTML=links(p);
-  if(!p.links.length&&p.axes.length)$('.actions').innerHTML='<button class="link" data-jump="3">'+mx('查看评测方法','View methods')+'</button>';
-  if(!p.links.length&&!p.axes.length&&$('.conclusions'))$('.actions').innerHTML='<button class="link" data-jump="4">'+mx('继续阅读','Read more')+'</button>';
-  if(!$('.conclusions'))$('.actions').insertAdjacentHTML('beforeend',backLink);
+ const root=$('main');
+ root.dataset.paper=p.id;
+ root.innerHTML=p.html;
+ if(p.css){
+  const style=document.createElement('style');
+  style.textContent=p.css;
+  root.prepend(style);
  }
- if((film(p)||hasDemo)&&p.links.length) $('.actions').insertAdjacentHTML('beforeend',links(p));
- const sequence=[...document.querySelectorAll('.screen')];
- sequence.forEach((el,i)=>el.dataset.label=el.classList.contains('intro')?0:el.classList.contains('movie')?1:el.classList.contains('laboratory')?2:el.classList.contains('methodology')?3:4);
- document.querySelectorAll('[data-jump]').forEach(b=>{const n=b.classList.contains('scroll')?1:sequence.findIndex(el=>el.dataset.label===b.dataset.jump);if(n<sequence.length&&n>=0)b.dataset.jump=n;else b.remove()});
- if(projects.length===1)$('.pager a:last-child')?.remove();
- if(!p.finding[0])$('.conclusions h2')?.remove();
- if(!p.finding[0]&&$('.conclusions .kicker')){$('.conclusions .kicker').textContent=mx('论文与资源','Publication and resources');$('.insight')?.remove()}
- if(!p.paperTitle&&!p.author&&!p.links.length)$('.source')?.remove();
- const video=$('video'),buttons=document.querySelectorAll('.scene');
+ if(!lang)root.querySelectorAll('[data-zh]').forEach(e=>e.textContent=e.dataset.zh);
+ const next=projects[(index+1)%projects.length];
+ const pager=root.querySelector('[data-paper-nav]');
+ if(pager)pager.innerHTML='<a href="'+catalogue.source+'">'+(catalogue.source==='#papers'?mx('返回论文索引','Back to publications'):mx('返回研究目录','Back to index'))+'</a>'+
+  (projects.length>1?'<a href="'+href(next)+'">'+mx('下一项研究','Next study')+'<em>'+safe(next.name)+'</em></a>':'');
+ pageScope=new AbortController();
+ const api={lang:lang?'en':'zh-CN',signal:pageScope.signal,paused:()=>art.paused,
+  asset:name=>'papers/'+p.id+'/'+name, next:href(next),back:catalogue.source};
+ const start=pages.get(p.id);
+ if(start){
+  try { experiment=start(root,api); }
+  catch(error){ console.error("Could not start "+p.id,error); }
+ }
+ const video=root.querySelector('.movie video'), buttons=root.querySelectorAll('.scene[data-time]');
+ const segments=Array.from(buttons,b=>[+b.dataset.time,'','',b.dataset.noteZh||b.dataset.note,b.dataset.note]);
+ root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>jump(sections.findIndex(el=>el.id===b.dataset.go)));
  let activeScene=-1;
  function onTime(){
-  if(!video.isConnected||!segments.length)return;
+  if(!video.isConnected||!segments.length||!$('#sceneText'))return;
   const i=Math.max(0,segments.filter(a=>a[0]<=(video.currentTime||0)).length-1);if(i===activeScene)return;activeScene=i;
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
   $('#sceneText').textContent=segments[i][lang+3];
@@ -348,10 +323,10 @@ function project(p){
  }
  if(video){video.ontimeupdate=onTime;video.onseeked=onTime;onTime();
  video.onended=()=>{autoPlay=false};
- video.onerror=()=>{if(!video.isConnected)return;$('.player').classList.add('fallback');$('.note').textContent=segments.length?mx('短片不可用，可选择章节阅读说明。','Film unavailable. Select a chapter to read its text.'):mx('短片暂时不可用。','Film unavailable.')};
+ video.onerror=()=>{if(!video.isConnected)return;$('.player')?.classList.add('fallback');if($('.note'))$('.note').textContent=segments.length?mx('短片不可用，可选择章节阅读说明。','Film unavailable. Select a chapter to read its text.'):mx('短片暂时不可用。','Film unavailable.')};
  buttons.forEach((b,i)=>b.onclick=()=>{video.currentTime=segments[i][0]+.01;onTime();if(!video.error)video.play().catch(()=>{})});
  }
- const axes=document.querySelectorAll('.axis');
+ const axes=root.querySelectorAll('.methods .axis');
  function view(i){
   axes.forEach((b,j)=>{b.setAttribute('aria-expanded',j===i);b.nextElementSibling.hidden=j!==i;b.lastElementChild.textContent=i===j?'−':'+'});
   if(!art.paused&&!motion.matches)axes[i].nextElementSibling.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:400});
@@ -373,9 +348,9 @@ function navState(){
   if(sections[current]?.classList.contains('laboratory')&&experiment?.sync&&$('#listen')?.getAttribute('aria-pressed')==='true')$('#listen').click();
   current=slide;
   document.querySelectorAll('aside button').forEach((b,i)=>b.setAttribute('aria-current',i===slide?'step':'false'));
-  if($('video')){
-   if(sections[slide]?.classList.contains('movie')&&autoPlay&&!art.paused){$('video').play().catch(()=>{});autoPlay=false}
-   if(!sections[slide]?.classList.contains('movie'))$('video').pause();
+  if($('.movie video')){
+   if(sections[slide]?.classList.contains('movie')&&autoPlay&&!art.paused){$('.movie video').play().catch(()=>{});autoPlay=false}
+   if(!sections[slide]?.classList.contains('movie'))$('.movie video').pause();
   }
  }
  document.querySelector('header').classList.toggle('past',scrollY>38);
@@ -385,7 +360,7 @@ function render(change=true){
  const keep=change?0:current;const oldIndex=index;const oldScroll=scrollY;clearTeaser?.();clearTeaser=null;
  if(observer)observer.disconnect();
  document.querySelectorAll('#nav a').forEach(a=>{a.onblur=null;a.onpointerleave=null});const lastVideo=$('video');if(lastVideo)lastVideo.pause();
- experiment?.destroy?.();experiment=null;autoPlay=true;
+ pageScope?.abort();pageScope=null;experiment?.destroy?.();experiment=null;autoPlay=true;
  drawIndex=null;index=projects.findIndex(p=>href(p)===location.hash);
  const p=projects[index];
  const front=!p&&!isDirectory();
@@ -397,10 +372,14 @@ function render(change=true){
  $('#nav').innerHTML='<a href="#/">'+mx('首页','Home')+'</a><a href="#research">'+mx('研究目录','Research')+'</a><a href="#papers">'+mx('论文索引','Publications')+'</a>';
  $('#nav').children[front?0:isPapers()?2:1].setAttribute('aria-current','page');
  $('#language').textContent=lang?'中文':'EN';menu(false);updatePause();
- if(p)project(p);else if(front)landing();else directory();
- const labels=mx(['研究问题','演示短片','交互实验','评测方法','研究发现'],['Overview','Film','Experiment','Methods','Findings']);
- $('aside').innerHTML=p?[...document.querySelectorAll('.screen')].map(el=>labels[+el.dataset.label]).map((a,i)=>'<button data-jump="'+i+'" aria-label="'+a+'"><span>'+a+'</span><i></i></button>').join(''):'';
- sections=[...document.querySelectorAll('.screen')];current=-1;
+ if(p)project(p);else {delete $('main').dataset.paper;if(front)landing();else directory()}
+ sections=[...document.querySelectorAll('main .screen')];
+ if(!sections.length)sections=[$('main')];
+ current=-1;
+ $('aside').innerHTML=p&&sections.length>1?sections.map((el,i)=>{
+  const name=safe((!lang&&el.dataset.labelZh)||el.dataset.label||el.querySelector('h2,h1')?.textContent||num(i+1));
+  return '<button data-jump="'+i+'"><span>'+name+'</span><i></i></button>';
+ }).join(''):'';
  document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jump(+b.dataset.jump));
  observer=new IntersectionObserver(list=>list.forEach(e=>{
   if(e.isIntersecting)e.target.classList.add('seen');
@@ -420,13 +399,13 @@ window.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,textarea,select,video,button,[contenteditable]'))return;
  if(index===-1)return;
  if(['ArrowLeft','ArrowRight'].includes(e.key))location.hash=href(projects[(e.key==='ArrowRight'?index+1:(index<0?projects.length-1:index-1+projects.length))%projects.length]);
- if(['ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key)){e.preventDefault();jump(current+(/Down/.test(e.key)?1:-1))}
+ if(sections.length>1&&['ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key)){e.preventDefault();jump(current+(/Down/.test(e.key)?1:-1))}
 });
 let queued=false;
 function scrollUpdate(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;navState()})}
 window.addEventListener('scroll',scrollUpdate,{passive:true});window.addEventListener('resize',scrollUpdate);
 function animate(now){
- if(!art.paused&&now-lastTick>=32){clock+=Math.min(65,now-lastTick)/1000;lastTick=now;if(index===-1)drawIndex?.(clock);else if(sections[current]?.classList.contains('laboratory'))paintExperiment(clock)}
+ if(!art.paused&&now-lastTick>=32){clock+=Math.min(65,now-lastTick)/1000;lastTick=now;if(index===-1)drawIndex?.(clock);else if(!$('#experiment')||sections[current]?.contains($('#experiment')))paintExperiment(clock)}
  loopFrame=requestAnimationFrame(animate)
 }
 motion.onchange=()=>{art.paused=motion.matches;updatePause();syncPlayback();if(art.paused)$('video')?.pause()};

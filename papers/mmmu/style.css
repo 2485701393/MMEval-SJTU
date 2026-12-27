@@ -1,0 +1,5 @@
+/* Compare all three reading strategies side by side. */
+.reason-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4%; margin-top: 3rem; }
+.reason-grid article { border-top: 1px solid var(--line); padding-top: 1rem; }
+.reason-grid h3 { font: 2rem/1.18 var(--serif); margin: 1rem 0; }
+@media(max-width: 800px) { .reason-grid { grid-template-columns: 1fr; gap: 1rem; } }
