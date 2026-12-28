@@ -1,8 +1,14 @@
 # Eval Atlas
 
-[团队主页](https://m2eval.github.io/) · [研究目录](https://m2eval.github.io/#research) · [论文索引](https://m2eval.github.io/#papers)
+[团队主页](https://m2eval.github.io/) · [动态](https://m2eval.github.io/#news) · [研究目录](https://m2eval.github.io/#research)
 
 这个私有仓库保存网站框架和组员的投稿。公开站点只接收维护者选定的发布文件。首页默认英文，可切换中文。
+
+## 更新 News
+
+在 [site/news.js](site/news.js) 的 updates 数组里加入一条已确认公开的动态，填写日期、类别、标题、正文和可选链接。日期使用 YYYY-MM-DD，页面自动按日期倒序排列。双语文本的顺序为中文、英文。链接填写已收录的论文目录名或主站路由，未收录的项目不会生成链接。动态正文会直接公开，请勿写入尚未公开的论文信息。
+
+通过 `python3 atlas.py preview` 检查中英文效果。确认后提交动态文件，运行 `python3 atlas.py release` 并同步发布目录。原论文索引仍可从 Research 内的 Paper list 进入，旧链接继续有效。
 
 ## 每篇论文一个目录
 
