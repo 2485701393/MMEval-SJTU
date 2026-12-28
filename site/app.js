@@ -50,6 +50,7 @@ function normalize(p){
 const poster=p=>p.cover||'';
 const film=p=>p.video||'';
 let drawIndex=null,clearTeaser=null;
+const isNews=()=>location.hash==='#news';
 const isPapers=()=>location.hash==='#papers';
 // The homepage describes the group. Projects and their filters live in the directory.
 const isDirectory=()=>location.hash==='#research'||isPapers();
@@ -66,7 +67,7 @@ function landing(){
   '<div class="welcomeText"><div class="signature">'+mark+mx('多模态评测','Multimodal Evaluation')+'</div>'+
   '<h1>'+safe(brand.split(' ')[0])+' <em>'+safe(brand.split(' ').slice(1).join(' '))+'</em></h1>'+
   '<p>'+mx('我们研究人工智能如何理解图像、声音和语言，设计评测实验，找出模型在真实场景中容易犯的错。','We study how AI makes sense of images, sound, and language. Our benchmarks reveal where that understanding breaks down.')+'</p>'+
-  '<div class="homeLinks"><a href="#research" class="enter">'+mx('探索研究','Explore research')+arrow+'</a><a class="publicationsLink" href="#papers">'+mx('论文索引','Publications')+arrow+'</a></div></div>'+
+  '<div class="homeLinks"><a href="#research" class="enter">'+mx('探索研究','Explore research')+arrow+'</a><a class="newsLink" href="#news">'+mx('最新动态','Latest news')+arrow+'</a></div></div>'+
   '<div class="observatory"><canvas id="sculpture" width="1440" height="1280" aria-hidden="true"></canvas></div></div>'+
   '<div class="wrap lensBar"><div class="lenses" role="group" aria-label="'+mx('选择评测方向','Evaluation perspectives')+'">'+perspectives.map((item,i)=>'<button class="lens" aria-pressed="'+(lens===i)+'" aria-controls="lensQuestion"><span>'+num(i+1)+'</span>'+t(item[0])+'</button>').join('')+'</div>'+
   '<div id="lensQuestion" aria-live="polite"><span>'+t(perspectives[lens][1])+'</span></div></div></section>';
@@ -188,6 +189,78 @@ function landing(){
  drawIndex(clock);
 }
 
+function news(){
+ const items=[...updates].sort((a,b)=>b.date.localeCompare(a.date));
+ const format=new Intl.DateTimeFormat(lang?'en-GB':'zh-CN',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+ const arrow='<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 10h13M10 3.5l6.5 6.5-6.5 6.5"/></svg>';
+ const entry=(item,i)=>{
+  const links=(item.links||[]).map(([id,zh,en])=>{
+   const paper=projects.find(p=>p.id===id&&!p.private);
+   const url=paper?href(paper):['#/','#research','#papers'].includes(id)?id:null;
+   return url?'<a href="'+url+'">'+safe(mx(zh,en))+arrow+'</a>':'';
+  }).join('');
+  return '<li style="--delay:'+Math.min(i,5)*85+'ms"><article>'+
+   '<div class="dateline"><time datetime="'+attr(item.date)+'">'+safe(format.format(new Date(item.date+'T00:00:00Z')))+'</time><span>'+safe(t(item.tag))+'</span></div>'+
+   '<h2>'+safe(t(item.title))+'</h2><p>'+safe(t(item.text))+'</p>'+
+   (links?'<div class="storyLinks">'+links+'</div>':'')+'</article></li>';
+ };
+ $('main').innerHTML='<section class="bulletin"><div class="wrap newsLayout">'+
+  '<div class="newsTitle"><div class="signature"><i></i>Eval Atlas</div><h1>'+mx('动态','News')+'</h1>'+
+  '<canvas id="chronograph" width="960" height="640" aria-hidden="true"></canvas></div>'+
+  '<ol class="timeline">'+items.map(entry).join('')+'</ol></div></section>';
+ const timeline=$('.timeline');
+ timeline.querySelectorAll('a').forEach(a=>a.onclick=()=>{
+  if(a.getAttribute('href').startsWith('#/')){
+   catalogue.scroll=scrollY;catalogue.source='#news';
+  }
+ });
+ // Inclined rings and luminous points share the site's animation clock and pause state.
+ const g=$('#chronograph').getContext('2d'),{sin,cos,PI}=Math,turn=2*PI;
+ let target=0,tilt=0;
+ timeline.querySelectorAll('li').forEach((li,i)=>{
+  li.onpointerenter=li.onfocusin=()=>{target=i%2?1:-.55};
+  li.onpointerleave=li.onfocusout=()=>{target=0};
+ });
+ drawIndex=seconds=>{
+  tilt+=(target-tilt)*.045;
+  const t=seconds*.32,phase=.17*sin(t)+tilt*.21;
+  g.setTransform(2,0,0,2,472,326);g.clearRect(-236,-163,480,320);
+  g.globalCompositeOperation='lighter';
+  const glint=(x,y,r,color)=>{
+   const h=g.createRadialGradient(x,y,0,x,y,r);
+   h.addColorStop(0,color);h.addColorStop(1,'#12294300');
+   g.fillStyle=h;g.fillRect(x-r,y-r,2*r,2*r);
+  };
+  glint(0,0,151,'#36689e3a');
+  const grad=g.createLinearGradient(-169,85,182,-62);
+  ['#4d74db','#b0a6ff','#8edcfe','#dbfcff','#ffca91'].forEach((color,i)=>grad.addColorStop(i/4,color));
+  g.strokeStyle=grad;
+  for(let k=0;k<57;k++){
+   const u=k/56,a=-.47+.65*sin(u*4.4+t*.62)+phase,
+    r=97+u*81,q=.27+.14*cos(5*u+t*.8);
+   g.beginPath();g.ellipse(0,0,r,q*r,a,0,turn);
+   g.globalAlpha=.085+.17*Math.pow(cos(u*8-t),6);g.lineWidth=.76;g.stroke();
+  }
+  g.globalAlpha=.5;g.lineWidth=.74;
+  for(let k=0;k<120;k++){
+   const a=k*turn/120+.04*t;
+   g.beginPath();g.moveTo(127*cos(a),127*sin(a));
+   const r=k%10===0?139:k%5===0?133:130;
+   g.lineTo(r*cos(a),r*sin(a));g.stroke();
+  }
+  for(let k=0;k<3;k++){
+   const angle=-.36+k*.48+phase,r=206-k*28,ry=40+k*31,v=t*(k%2?-.82:1.16)+k*2.34;
+   g.globalAlpha=.48;g.beginPath();g.ellipse(0,0,r,ry,angle,0,turn);g.stroke();
+   const x=r*cos(v)*cos(angle)-ry*sin(v)*sin(angle),y=r*cos(v)*sin(angle)+ry*sin(v)*cos(angle);
+   g.globalAlpha=1;glint(x,y,18,k===0?'#ffc683a0':'#81cfff99');
+   g.fillStyle=k===0?'#ffe3c4':'#dbf9ff';g.beginPath();g.arc(x,y,2.65,0,turn);g.fill();
+  }
+  glint(0,0,25,'#b6edff87');
+  g.fillStyle='#f2fdff';g.beginPath();g.arc(0,0,3,0,turn);g.fill();
+ };
+ drawIndex(clock);
+}
+
 function directory(){
  const list=isPapers();
  const topics=new Map(projects.map(p=>[p.topic[0],t(p.topic)]));
@@ -196,7 +269,7 @@ function directory(){
  const yearTitle=yr=>yr||mx('未标年份','Undated');
  const data=projects.filter(r=>!list||r.paperTitle||r.links.length);
  const options=(names,show)=>names.map(x=>'<option value="'+safe(x).replaceAll('"','&quot;')+'">'+safe(show(x))+'</option>').join('');
- $('main').innerHTML='<section class="screen home directory'+(list?' papers':'')+'"><div class="wrap spread"><div class="identity"><div class="copy"><div class="kicker">'+mx('Multimodal Evaluation','Research Gallery')+'</div><h1>'+mx('多模态评测研究','Multimodal<br>Evaluation')+'</h1><p>'+mx('探索模型如何理解、生成与推理。通过研究短片和交互实验，了解各项评测如何设计、测量与验证。','Short films and interactive experiments show how benchmarks test visual understanding, video generation, and reasoning.')+'</p></div><div class="orbital"><canvas id="orb" width="1360" height="1020" aria-hidden="true"></canvas><div class="trailer"></div><div class="trailerlabel"></div></div></div><section id="collection"><div class="catalogueHead"><h2>'+ (list?mx('论文索引','Publications'):mx('研究目录','Research index'))+'</h2><small id="total" role="status"></small></div><div class="filters"><label class="search"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" autocomplete="off" aria-label="'+mx('搜索研究','Search')+'" placeholder="'+mx('项目、论文、作者','Project, paper, author')+'"></label><select id="area" aria-label="'+mx('按方向筛选','Research area')+'"><option value="">'+mx('全部方向','All topics')+'</option>'+options(areas,k=>topics.get(k))+'</select><select id="year" aria-label="'+mx('按年份筛选','Year')+'"><option value="">'+mx('全部年份','All years')+'</option>'+options(years.map(k=>k||'na'),k=>yearTitle(k==='na'?'':k))+'</select></div><div class="directoryNote"><span>'+mx('悬停预览 · 点击进入专题','Hover to preview · Select to open')+'</span><button id="clear">'+mx('重置筛选','Reset')+'</button></div><div id="entries"></div><button id="more" hidden></button></section></div></section>';
+ $('main').innerHTML='<section class="screen home directory'+(list?' papers':'')+'"><div class="wrap spread"><div class="identity"><div class="copy"><div class="kicker">'+mx('Multimodal Evaluation','Research Gallery')+'</div><h1>'+mx('多模态评测研究','Multimodal<br>Evaluation')+'</h1><p>'+mx('探索模型如何理解、生成与推理。通过研究短片和交互实验，了解各项评测如何设计、测量与验证。','Short films and interactive experiments show how benchmarks test visual understanding, video generation, and reasoning.')+'</p></div><div class="orbital"><canvas id="orb" width="1360" height="1020" aria-hidden="true"></canvas><div class="trailer"></div><div class="trailerlabel"></div></div></div><section id="collection"><div class="catalogueHead"><h2>'+ (list?mx('论文列表','Paper list'):mx('研究目录','Research index'))+'</h2><small id="total" role="status"></small><a class="viewSwitch" href="'+(list?'#research':'#papers')+'">'+(list?mx('项目视图','Projects'):mx('论文列表','Paper list'))+'</a></div><div class="filters"><label class="search"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" autocomplete="off" aria-label="'+mx('搜索研究','Search')+'" placeholder="'+mx('项目、论文、作者','Project, paper, author')+'"></label><select id="area" aria-label="'+mx('按方向筛选','Research area')+'"><option value="">'+mx('全部方向','All topics')+'</option>'+options(areas,k=>topics.get(k))+'</select><select id="year" aria-label="'+mx('按年份筛选','Year')+'"><option value="">'+mx('全部年份','All years')+'</option>'+options(years.map(k=>k||'na'),k=>yearTitle(k==='na'?'':k))+'</select></div><div class="directoryNote"><span>'+mx('悬停预览 · 点击进入专题','Hover to preview · Select to open')+'</span><button id="clear">'+mx('重置筛选','Reset')+'</button></div><div id="entries"></div><button id="more" hidden></button></section></div></section>';
  const query=$('#query'),area=$('#area'),year=$('#year');
  query.value=catalogue.term;
  function restore(select,v){[...select.options].forEach(o=>o.selected=o.value===v)}
@@ -300,7 +373,7 @@ function project(p){
  if(!lang)root.querySelectorAll('[data-zh]').forEach(e=>e.textContent=e.dataset.zh);
  const next=projects[(index+1)%projects.length];
  const pager=root.querySelector('[data-paper-nav]');
- if(pager)pager.innerHTML='<a href="'+catalogue.source+'">'+(catalogue.source==='#papers'?mx('返回论文索引','Back to publications'):mx('返回研究目录','Back to index'))+'</a>'+
+ if(pager)pager.innerHTML='<a href="'+catalogue.source+'">'+(catalogue.source==='#news'?mx('返回动态','Back to news'):catalogue.source==='#papers'?mx('返回论文索引','Back to publications'):mx('返回研究目录','Back to index'))+'</a>'+
   (projects.length>1?'<a href="'+href(next)+'">'+mx('下一项研究','Next study')+'<em>'+safe(next.name)+'</em></a>':'');
  pageScope=new AbortController();
  const api={lang:lang?'en':'zh-CN',signal:pageScope.signal,paused:()=>art.paused,
@@ -363,16 +436,16 @@ function render(change=true){
  pageScope?.abort();pageScope=null;experiment?.destroy?.();experiment=null;autoPlay=true;
  drawIndex=null;index=projects.findIndex(p=>href(p)===location.hash);
  const p=projects[index];
- const front=!p&&!isDirectory();
- document.body.dataset.kind=front?'home':p?.kind||'overview';document.documentElement.classList.toggle('catalogue',!p);
+ const bulletin=isNews(),front=!p&&!isDirectory()&&!bulletin;
+ document.body.dataset.kind=front?'home':bulletin?'news':p?.kind||'overview';document.documentElement.classList.toggle('catalogue',!p);
  document.documentElement.style.setProperty('--blue',({face:'#b1dbec',frames:'#cbb8ee',sphere:'#a1ded0',prism:'#ecc0c9'})[p?.kind]||'#b1dbec');
  document.documentElement.lang=lang?'en':'zh-CN';
- document.title=(p?p.name+' · '+t(p.topic):front?mx('多模态评测','Multimodal Evaluation'):isPapers()?mx('论文索引','Publications'):mx('研究目录','Research'))+' | '+brand;
+ document.title=(p?p.name+' · '+t(p.topic):front?mx('多模态评测','Multimodal Evaluation'):bulletin?mx('动态','News'):isPapers()?mx('论文列表','Paper list'):mx('研究目录','Research'))+' | '+brand;
  $('#brand').textContent=brand;
- $('#nav').innerHTML='<a href="#/">'+mx('首页','Home')+'</a><a href="#research">'+mx('研究目录','Research')+'</a><a href="#papers">'+mx('论文索引','Publications')+'</a>';
- $('#nav').children[front?0:isPapers()?2:1].setAttribute('aria-current','page');
+ $('#nav').innerHTML='<a href="#/">'+mx('首页','Home')+'</a><a href="#news">'+mx('动态','News')+'</a><a href="#research">'+mx('研究','Research')+'</a>';
+ $('#nav').children[front?0:bulletin?1:2].setAttribute('aria-current','page');
  $('#language').textContent=lang?'中文':'EN';menu(false);updatePause();
- if(p)project(p);else {delete $('main').dataset.paper;if(front)landing();else directory()}
+ if(p)project(p);else {delete $('main').dataset.paper;if(front)landing();else if(bulletin)news();else directory()}
  sections=[...document.querySelectorAll('main .screen')];
  if(!sections.length)sections=[$('main')];
  current=-1;
