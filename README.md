@@ -51,7 +51,7 @@ git push
 
 5. 将 `dist/` **内部的发布文件**同步到 [公开仓库](https://github.com/M2Eval/m2eval.github.io) 的 main 分支根目录。同步时保持 `index.html` 和 `papers/<论文简称>/` 的相对位置，按变更清单核对替换或删除的素材。检查 Git 变更列表后再提交。GitHub Pages 会从这个公开仓库部署。
 
-没有任何命令会替你推送到公开仓库。不要把整个私有仓库、`_preview/`、`collection.json` 或源码 ZIP 上传到公开仓库。浏览器能够读取发布的前端脚本和所有展示素材。
+没有任何命令会替你推送到公开仓库。不要把整个私有仓库(现已公开仓库)、`_preview/`、`collection.json` 或源码 ZIP 上传到公开仓库。浏览器能够读取发布的前端脚本和所有展示素材。
 
 ## 增量更新
 
